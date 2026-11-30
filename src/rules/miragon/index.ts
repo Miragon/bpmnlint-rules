@@ -95,8 +95,18 @@ export const miragonRecommendedForAutomation = frozenConfig({
   },
 });
 
-/** Every Miragon rule at `error` — the opt-in `plugin:@miragon/rules/strict`. */
-export const miragonStrict = frozenConfig({ rules: severityPolicy.ruleSetFor('strict') });
+/**
+ * Every Miragon rule at `error` — the opt-in `plugin:@miragon/rules/strict`. It also raises
+ * bpmnlint's `fake-join` to `error`: `bpmnlint:recommended` already fails an implicit split and a
+ * gateway that joins and forks, but only warns on an implicit join, whose tokens each pass on
+ * their own and run the rest of the process twice.
+ */
+export const miragonStrict = frozenConfig({
+  rules: {
+    'bpmnlint/fake-join': 'error',
+    ...severityPolicy.ruleSetFor('strict'),
+  },
+});
 
 export const miragonLayers: Readonly<Record<MiragonLayerName, Readonly<BpmnlintConfig>>> =
   Object.freeze({

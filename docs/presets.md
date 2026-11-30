@@ -10,7 +10,9 @@
   `warn` (`standard-size` too), so ids and layout get flagged without failing the build. The scheme
   and engine-specific rules stay off.
 - `plugin:@miragon/rules/strict` — every Miragon rule at `error`, engine-agnostic. The gate to opt into
-  when you want findings to fail the build. The exceptions are the cosmetic
+  when you want findings to fail the build. It also raises bpmnlint's `fake-join` to `error`, so an
+  implicit join fails like the implicit split and the mixed gateway `bpmnlint:recommended` already
+  reports as errors. The exceptions are the cosmetic
   [`text-annotation-fit`](./rules/text-annotation-fit.md) and
   [`label-alignment`](./rules/label-alignment.md), off here too because they report untidy
   details rather than problems; enable them by name. Not covered by semver: a minor release may add rules or
