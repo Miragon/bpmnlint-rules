@@ -107,9 +107,9 @@ class LabelPlacement extends PlaneRule {
     bounds: Rect,
     reporter: Reporter,
   ): void {
-    const brokenWord = new ExternalLabelLayout(name).brokenWord(bounds.width);
+    const brokenWord = new ExternalLabelLayout(name).brokenWord(bounds.width, this.maxWidth);
 
-    if (brokenWord && brokenWord.requiredWidth <= this.maxWidth) {
+    if (brokenWord) {
       reporter.report(
         el.id,
         `Label is too narrow, so bpmn-js breaks the word "${brokenWord.word}"; widen it to at least ${brokenWord.requiredWidth}px`,

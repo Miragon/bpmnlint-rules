@@ -15,6 +15,7 @@ const LINE_HEIGHT = 11 * 1.2;
 
 const SOFT_BREAK = '\u00AD';
 const WORD_SEPARATOR = /[\s\u00AD-]/;
+const WORD_SEPARATORS = new RegExp(WORD_SEPARATOR, 'g');
 const EXPLICIT_LINE_BREAK = /\u00AD?\r?\n/;
 
 export interface BrokenWord {
@@ -29,6 +30,27 @@ export interface BrokenWord {
 }
 
 /**
+ * The text between two explicit line breaks.
+ */
+interface ExplicitLine {
+  text: string;
+  /**
+   * Entry `i` is the width of `text.slice(i)` as `getTextBBox` measures it: without trailing
+   * whitespace.
+   */
+  suffixWidths: readonly number[];
+}
+
+/**
+ * One line bpmn-js draws: the text left when the line starts, and how many of its characters fit
+ * on it.
+ */
+interface DrawnLine {
+  rest: string;
+  fitLength: number;
+}
+
+/**
  * The line layout bpmn-js 18 gives the text of an external label (the name below an event, a
  * gateway or beside a sequence flow), predicted without a browser. It ports `layoutText` from
  * `diagram-js/lib/util/Text.js` step by step, quirks included, and measures in {@link ArialFont}.
@@ -37,29 +59,48 @@ export interface BrokenWord {
  * given width wide? That is not the same as "is the word wider than the label": diagram-js
  * shortens a line that is too wide by the share of characters that fit, so a word can break even
  * though it would fit on its own.
+ *
+ * diagram-js measures the whole rest of the text again for every line, which takes time quadratic
+ * in its length. This port looks those widths up instead, so a layout takes linear time.
  */
 export class ExternalLabelLayout {
-  private readonly text: string;
-  private readonly lineWidths: readonly (number | undefined)[];
+  /**
+   * `undefined` when the text holds a character without known font metrics, so its layout cannot
+   * be predicted.
+   */
+  private readonly explicitLines: readonly ExplicitLine[] | undefined;
 
   constructor(text: string) {
-    this.text = text;
-    this.lineWidths = text.split(EXPLICIT_LINE_BREAK).map((line) => this.measure(line));
+    const explicitLines: ExplicitLine[] = [];
+
+    for (const line of text.split(EXPLICIT_LINE_BREAK)) {
+      const suffixWidths = LABEL_FONT.suffixWidths(line.trimEnd());
+
+      if (suffixWidths === undefined) {
+        this.explicitLines = undefined;
+        return;
+      }
+
+      explicitLines.push({ text: line, suffixWidths });
+    }
+
+    this.explicitLines = explicitLines;
   }
 
   /**
    * The word bpmn-js breaks inside when the label is `labelWidth` wide, and the width that keeps
-   * every word whole. `undefined` when no word breaks, or when the text holds a character without
-   * known font metrics, so its layout cannot be predicted.
+   * every word whole. `undefined` when no word breaks, when only a label wider than `maxWidth`
+   * keeps every word whole, or when the text holds a character without known font metrics, so its
+   * layout cannot be predicted.
    */
-  brokenWord(labelWidth: number): BrokenWord | undefined {
-    const lineWidths = this.lineWidths;
+  brokenWord(labelWidth: number, maxWidth: number): BrokenWord | undefined {
+    const explicitLines = this.explicitLines;
 
-    if (!lineWidths.every((width): width is number => width !== undefined)) {
+    if (explicitLines === undefined) {
       return undefined;
     }
 
-    const word = this.firstBrokenWord(labelWidth);
+    const word = this.firstBrokenWord(explicitLines, labelWidth);
 
     if (word === undefined) {
       return undefined;
@@ -67,15 +108,19 @@ export class ExternalLabelLayout {
 
     // Search upwards for the first width without a break. A wider label has never broken a word
     // that a narrower one kept whole (checked against bpmn-js and thousands of random names), and
-    // every line fits whole from the widest one on, so the search ends there at the latest.
-    const widestLine = Math.ceil(Math.max(...lineWidths));
-    let requiredWidth = Math.floor(labelWidth) + 1;
+    // every line fits whole from the widest one on, so the search ends there at the latest. It
+    // stops at `maxWidth`: each step lays the whole text out again.
+    const widestLine = Math.ceil(
+      explicitLines.reduce((widest, { suffixWidths }) => Math.max(widest, suffixWidths[0]!), 0),
+    );
 
-    while (requiredWidth < widestLine && this.firstBrokenWord(requiredWidth) !== undefined) {
-      requiredWidth += 1;
+    for (let width = Math.floor(labelWidth) + 1; width <= maxWidth; width += 1) {
+      if (width >= widestLine || this.firstBrokenWord(explicitLines, width) === undefined) {
+        return { word, requiredWidth: width };
+      }
     }
 
-    return { word, requiredWidth };
+    return undefined;
   }
 
   /**
@@ -85,12 +130,12 @@ export class ExternalLabelLayout {
    * without known font metrics, so its line count cannot be predicted.
    */
   drawnBounds(bounds: Rect): Rect | undefined {
-    const width = Math.round(bounds.width);
-    const lineCount = this.lineCount(width);
-
-    if (lineCount === undefined) {
+    if (this.explicitLines === undefined) {
       return undefined;
     }
+
+    const width = Math.round(bounds.width);
+    const lineCount = [...this.drawnLines(this.explicitLines, width)].length;
 
     return {
       x: Math.round(bounds.x),
@@ -100,44 +145,16 @@ export class ExternalLabelLayout {
     };
   }
 
-  private lineCount(maxWidth: number): number | undefined {
-    if (!this.lineWidths.every((width) => width !== undefined)) {
-      return undefined;
-    }
-
-    const lines = this.text.split(EXPLICIT_LINE_BREAK);
-    let lineCount = 0;
-
-    while (lines.length) {
-      const originalLine = lines.shift()!;
-      const fitLine = this.fitLine(originalLine, maxWidth);
-
-      lineCount += 1;
-
-      if (fitLine.length < originalLine.length) {
-        lines.unshift(originalLine.slice(fitLine.length).trim());
-      }
-    }
-
-    return lineCount;
-  }
-
   /**
    * Lays the text out like `layoutText` and returns the first word it breaks inside, if any.
    */
-  private firstBrokenWord(maxWidth: number): string | undefined {
-    const lines = this.text.split(EXPLICIT_LINE_BREAK);
-
-    while (lines.length) {
-      const originalLine = lines.shift()!;
-      const fitLine = this.fitLine(originalLine, maxWidth);
-
-      if (fitLine.length < originalLine.length) {
-        if (this.isInsideWord(originalLine, fitLine.length)) {
-          return this.wordAround(originalLine, fitLine.length);
-        }
-
-        lines.unshift(originalLine.slice(fitLine.length).trim());
+  private firstBrokenWord(
+    explicitLines: readonly ExplicitLine[],
+    maxWidth: number,
+  ): string | undefined {
+    for (const { rest, fitLength } of this.drawnLines(explicitLines, maxWidth)) {
+      if (fitLength < rest.length && this.isInsideWord(rest, fitLength)) {
+        return this.wordAround(rest, fitLength);
       }
     }
 
@@ -145,15 +162,42 @@ export class ExternalLabelLayout {
   }
 
   /**
-   * Ports `layoutNext`: shortens the line until it fits `maxWidth` or cannot shrink further.
+   * Ports the loop of `layoutText`: yields every line it draws, one at a time.
    */
-  private fitLine(line: string, maxWidth: number): string {
-    let fitLine = line;
-    let width = this.measure(fitLine)!;
+  private *drawnLines(
+    explicitLines: readonly ExplicitLine[],
+    maxWidth: number,
+  ): Generator<DrawnLine> {
+    for (const { text, suffixWidths } of explicitLines) {
+      let rest = text;
 
-    while (fitLine !== ' ' && fitLine !== '' && width > maxWidth && fitLine.length >= 2) {
-      fitLine = this.shortenLine(fitLine, width, maxWidth);
-      width = this.measure(fitLine)!;
+      for (;;) {
+        // `rest` is a suffix of `text`, so its width is one of `suffixWidths`.
+        const restWidth = suffixWidths[suffixWidths.length - 1 - rest.trimEnd().length]!;
+        const fitLength = this.fitLine(rest, restWidth, maxWidth).length;
+
+        yield { rest, fitLength };
+
+        if (fitLength === rest.length) {
+          break;
+        }
+
+        rest = rest.slice(fitLength).trim();
+      }
+    }
+  }
+
+  /**
+   * Ports `layoutNext`: shortens the line, `width` wide, until it fits `maxWidth` or cannot shrink
+   * further.
+   */
+  private fitLine(line: string, width: number, maxWidth: number): string {
+    let fitLine = line;
+    let fitWidth = width;
+
+    while (fitLine !== ' ' && fitLine !== '' && fitWidth > maxWidth && fitLine.length >= 2) {
+      fitLine = this.shortenLine(fitLine, fitWidth, maxWidth);
+      fitWidth = this.measure(fitLine)!;
     }
 
     return fitLine;
@@ -163,7 +207,7 @@ export class ExternalLabelLayout {
    * Measures a line like `getTextBBox`: without trailing whitespace.
    */
   private measure(line: string): number | undefined {
-    return line ? LABEL_FONT.width(line.replace(/\s+$/, '')) : 0;
+    return line ? LABEL_FONT.width(line.trimEnd()) : 0;
   }
 
   /**
@@ -181,14 +225,15 @@ export class ExternalLabelLayout {
    * that no longer fits together with the part before it.
    */
   private semanticShorten(line: string, maxLength: number): string {
-    const parts = line.split(/(\s|-|\u00AD)/g);
     const shortenedParts: string[] = [];
     let length = 0;
 
-    if (parts.length > 1) {
-      let part: string | undefined;
+    if (WORD_SEPARATOR.test(line)) {
+      for (const part of this.splitAtSeparators(line)) {
+        if (!part) {
+          break;
+        }
 
-      while ((part = parts.shift())) {
         if (part.length + length < maxLength) {
           shortenedParts.push(part);
           length += part.length;
@@ -207,6 +252,22 @@ export class ExternalLabelLayout {
     }
 
     return shortenedParts.join('');
+  }
+
+  /**
+   * The parts `line.split(/(\s|-|\u00AD)/g)` returns, one at a time, so a long line is only split
+   * as far as its parts fit.
+   */
+  private *splitAtSeparators(line: string): Generator<string> {
+    let partStart = 0;
+
+    for (const separator of line.matchAll(WORD_SEPARATORS)) {
+      yield line.slice(partStart, separator.index);
+      yield separator[0];
+      partStart = separator.index + 1;
+    }
+
+    yield line.slice(partStart);
   }
 
   private isInsideWord(line: string, index: number): boolean {
