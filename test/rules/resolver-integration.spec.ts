@@ -63,6 +63,39 @@ describe('bundled resolver + engine config, end to end', () => {
   });
 });
 
+async function fakeJoinSeverity(preset: string): Promise<string | undefined> {
+  const parsed = (await model({
+    shapes: [
+      { id: 'start', tag: 'startEvent' },
+      { id: 'left', tag: 'task' },
+      { id: 'right', tag: 'task' },
+      { id: 'joined', tag: 'task' },
+      { id: 'end', tag: 'endEvent' },
+    ],
+    edges: [
+      { id: 'toLeft', source: 'start', target: 'left' },
+      { id: 'toRight', source: 'start', target: 'right' },
+      { id: 'leftIn', source: 'left', target: 'joined' },
+      { id: 'rightIn', source: 'right', target: 'joined' },
+      { id: 'toEnd', source: 'joined', target: 'end' },
+    ],
+  })) as { root: unknown };
+  const linter = new Linter({
+    config: { extends: ['bpmnlint:recommended', `plugin:@miragon/rules/${preset}`] },
+    resolver: createBundledResolver(),
+  });
+  const reports = (await linter.lint(parsed.root)) as Record<string, { category: string }[]>;
+  return reports['fake-join']?.[0]?.category;
+}
+
+describe('the implicit join per preset', () => {
+  it('fails the build on an implicit join only under strict', async () => {
+    expect(await fakeJoinSeverity('strict')).toBe('error');
+    expect(await fakeJoinSeverity('recommended-for-automation')).toBe('warn');
+    expect(await fakeJoinSeverity('recommended-for-modeling')).toBe('warn');
+  });
+});
+
 describe('getDefaultLintConfig preset selection', () => {
   const MODELING = 'plugin:@miragon/rules/recommended-for-modeling';
   const AUTOMATION = 'plugin:@miragon/rules/recommended-for-automation';

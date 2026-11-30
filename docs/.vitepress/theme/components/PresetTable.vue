@@ -58,6 +58,20 @@ const presets = ['modeling', 'automation', 'strict'] as const;
             }}</span>
           </td>
         </tr>
+        <tr>
+          <td>
+            <code>bpmnlint/fake-join</code>
+            <small
+              >An activity joins several flows without a gateway (<code>warn</code> from
+              <code>bpmnlint:recommended</code>)</small
+            >
+          </td>
+          <td v-for="preset in presets" :key="preset">
+            <span class="mr-severity" :class="data.fakeJoin[preset]">{{
+              data.fakeJoin[preset]
+            }}</span>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>

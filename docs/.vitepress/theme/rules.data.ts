@@ -39,6 +39,7 @@ export interface RuleDoc {
 export interface RulesData {
   rules: RuleDoc[];
   standardSize: RuleDoc['severities'];
+  fakeJoin: RuleDoc['severities'];
   undeployable: Finding[];
   deployable: Finding[];
 }
@@ -129,15 +130,16 @@ function categoryOf(name: string): RuleDoc['category'] {
   }
 }
 
-function severityOf(config: RuleConfig, qualifiedRuleName: string): Severity {
-  return (config.rules?.[qualifiedRuleName] ?? 'off') as Severity;
+function severityOf(config: RuleConfig, qualifiedRuleName: string, unset: Severity): Severity {
+  return (config.rules?.[qualifiedRuleName] ?? unset) as Severity;
 }
 
-function severitiesOf(qualifiedRuleName: string): RuleDoc['severities'] {
+/** `unset` is what a reader gets where the preset leaves the rule alone, e.g. bpmnlint:recommended's own. */
+function severitiesOf(qualifiedRuleName: string, unset: Severity = 'off'): RuleDoc['severities'] {
   return {
-    modeling: severityOf(miragonRecommendedForModeling, qualifiedRuleName),
-    automation: severityOf(miragonRecommendedForAutomation, qualifiedRuleName),
-    strict: severityOf(miragonStrict, qualifiedRuleName),
+    modeling: severityOf(miragonRecommendedForModeling, qualifiedRuleName, unset),
+    automation: severityOf(miragonRecommendedForAutomation, qualifiedRuleName, unset),
+    strict: severityOf(miragonStrict, qualifiedRuleName, unset),
   };
 }
 
@@ -179,6 +181,7 @@ export default {
     return {
       rules,
       standardSize: severitiesOf('bpmnlint/standard-size'),
+      fakeJoin: severitiesOf('bpmnlint/fake-join', 'warn'),
       undeployable: await lintForCamunda8(buildOrderModel('')),
       deployable: await lintForCamunda8(buildOrderModel(TASK_DEFINITION)),
     };
