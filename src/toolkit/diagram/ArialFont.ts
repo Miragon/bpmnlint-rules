@@ -176,15 +176,52 @@ export class ArialFont {
     let units = 0;
 
     for (let index = 0; index < text.length; index++) {
-      const charUnits = this.advanceUnits(text[index]!);
+      const charUnits = this.charUnits(text, index);
 
       if (charUnits === undefined) {
         return undefined;
       }
 
-      units += charUnits + (KERNING[text.slice(index, index + 2)] ?? 0);
+      units += charUnits;
     }
 
+    return this.toPx(units);
+  }
+
+  /**
+   * The width of every suffix of `text`, in one pass: entry `i` is `width(text.slice(i))`, exactly,
+   * so the last entry is 0. `undefined` when the text holds a character without known metrics.
+   */
+  suffixWidths(text: string): number[] | undefined {
+    const widths = [0];
+    let units = 0;
+
+    for (let index = text.length - 1; index >= 0; index--) {
+      const charUnits = this.charUnits(text, index);
+
+      if (charUnits === undefined) {
+        return undefined;
+      }
+
+      units += charUnits;
+      widths.push(this.toPx(units));
+    }
+
+    return widths.reverse();
+  }
+
+  /**
+   * The advance of the character at `index` plus its kerning with the next one, in font units.
+   */
+  private charUnits(text: string, index: number): number | undefined {
+    const advance = this.advanceUnits(text[index]!);
+
+    return advance === undefined
+      ? undefined
+      : advance + (KERNING[text.slice(index, index + 2)] ?? 0);
+  }
+
+  private toPx(units: number): number {
     return (units * this.sizePx) / UNITS_PER_EM;
   }
 

@@ -18,4 +18,21 @@ describe('ArialFont', () => {
   it('is undefined for a character without known metrics', () => {
     expect(new ArialFont(11).width('Auftrag 受注')).toBeUndefined();
   });
+
+  describe('suffixWidths', () => {
+    it('measures every suffix exactly like width, kerning included', () => {
+      const font = new ArialFont(11);
+
+      expect(font.suffixWidths('Tea')).toEqual([
+        font.width('Tea'),
+        font.width('ea'),
+        font.width('a'),
+        0,
+      ]);
+    });
+
+    it('is undefined for a character without known metrics', () => {
+      expect(new ArialFont(11).suffixWidths('Auftrag 受注')).toBeUndefined();
+    });
+  });
 });
