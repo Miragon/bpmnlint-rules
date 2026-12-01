@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.0](https://github.com/Miragon/bpmnlint-rules/compare/v0.25.0...v0.26.0) (2026-12-01)
+
+
+### Features
+
+* report implicit joins as errors in the strict preset ([#187](https://github.com/Miragon/bpmnlint-rules/issues/187)) ([7a45b00](https://github.com/Miragon/bpmnlint-rules/commit/7a45b00fb1a266cd57bda4df29a146f154903e52)), closes [#186](https://github.com/Miragon/bpmnlint-rules/issues/186)
+
+
+### Bug Fixes
+
+* lay out a label with a very long word or whitespace run in milliseconds ([#190](https://github.com/Miragon/bpmnlint-rules/issues/190)) ([bfb663e](https://github.com/Miragon/bpmnlint-rules/commit/bfb663ec6a3d7f1b29881915aa9665f67edc1484)), closes [#189](https://github.com/Miragon/bpmnlint-rules/issues/189)
+
 ## [0.25.0](https://github.com/Miragon/bpmnlint-rules/compare/v0.24.1...v0.25.0) (2026-11-27)
 
 
