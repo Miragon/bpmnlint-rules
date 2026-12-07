@@ -19,6 +19,7 @@ const toSidebarItem = (ruleName: string) => ({ text: ruleName, link: `/rules/${r
 
 export default miragonDocs({
   repo: 'Miragon/bpmnlint-rules',
+  siteUrl: 'https://miragon.github.io',
   title: 'Miragon bpmnlint-rules',
   description:
     'A bpmnlint plugin bundling the standard structural rules, Camunda 7/8 deployability rules and Miragon BPMN conventions.',
