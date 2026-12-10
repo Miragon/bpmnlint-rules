@@ -118,6 +118,12 @@ The `bpmnlint-rules` Claude Code plugin writes your team's BPMN style guide with
 We don't accept pull requests from outside the team. How to build,
 test and change the project is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Credits
+
+Built and maintained by [Miragon](https://miragon.io/), a consultancy for process automation and software architecture. It builds on [bpmnlint](https://github.com/bpmn-io/bpmnlint) by [bpmn.io](https://bpmn.io/) and bundles [bpmnlint-plugin-camunda-compat](https://github.com/camunda/bpmnlint-plugin-camunda-compat) by [Camunda](https://camunda.com/).
+
+Looking for more? See [our other tools](https://miragon.io/tools/), or learn BPMN with your own processes in our [BPMN training](https://miragon.io/trainings/bpmn-training/) (in German).
+
 ## License
 
 [MIT](LICENSE) © Miragon GmbH
