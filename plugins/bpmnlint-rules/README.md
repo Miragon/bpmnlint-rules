@@ -63,3 +63,16 @@ Invoke it with `@bpmnlint-rules:bpmn-styleguide-validator`, or let Claude delega
 The guide doesn't depend on [bpmn-to-code](https://github.com/Miragon/bpmn-to-code). If you use it,
 its `generate-rules-to-enforce-bpmn-styleguide` skill turns the guide's `pattern` rules into Kotlin tests
 for `bpmn-to-code-testing`.
+
+## Credits
+
+Built and maintained by [Miragon](https://miragon.io/), a consultancy for process automation and
+software architecture. It builds on [bpmnlint](https://github.com/bpmn-io/bpmnlint) by
+[bpmn.io](https://bpmn.io/).
+
+Looking for more? See [our other tools](https://miragon.io/tools/), or learn BPMN with your own
+processes in our [BPMN training](https://miragon.io/trainings/bpmn-training/) (in German).
+
+## License
+
+[MIT](../../LICENSE) © Miragon GmbH
