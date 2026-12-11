@@ -118,6 +118,10 @@ The `bpmnlint-rules` Claude Code plugin writes your team's BPMN style guide with
 We don't accept pull requests from outside the team. How to build,
 test and change the project is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Sponsor
+
+We keep bpmnlint-rules open source and maintain it between client projects. If it keeps your models readable and deployable, we'd appreciate it if you give it a star on GitHub or [sponsor it](https://github.com/sponsors/Miragon).
+
 ## Credits
 
 Built and maintained by [Miragon](https://miragon.io/), a consultancy for process automation and software architecture. It builds on [bpmnlint](https://github.com/bpmn-io/bpmnlint) by [bpmn.io](https://bpmn.io/) and bundles [bpmnlint-plugin-camunda-compat](https://github.com/camunda/bpmnlint-plugin-camunda-compat) by [Camunda](https://camunda.com/).
