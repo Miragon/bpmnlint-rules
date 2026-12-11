@@ -5,6 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
+  "funding": "https://github.com/sponsors/Miragon",
   "author": "Miragon GmbH (https://miragon.io)",
   "keywords": [
     "bpmnlint",
