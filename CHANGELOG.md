@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.26.1](https://github.com/Miragon/bpmnlint-rules/compare/v0.26.0...v0.26.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **dependabot:** drop semver-major-days where Dependabot does not support it ([#196](https://github.com/Miragon/bpmnlint-rules/issues/196)) ([30843ef](https://github.com/Miragon/bpmnlint-rules/commit/30843ef88bffc07640caa0e713e40dd469f12666))
+* **deps:** bump the npm-minor-patch group with 7 updates ([#204](https://github.com/Miragon/bpmnlint-rules/issues/204)) ([f247aa8](https://github.com/Miragon/bpmnlint-rules/commit/f247aa83e68fe59a6d59c208cff7034138785090))
+* **deps:** patch cross-spawn and markdown-it, raise Dependabot cooldown ([#194](https://github.com/Miragon/bpmnlint-rules/issues/194)) ([c639dcb](https://github.com/Miragon/bpmnlint-rules/commit/c639dcbca57fc4b7c5c4ffc434cf1d8f25f3f07f))
+* **deps:** update dompurify to patched 3.5.0 ([#197](https://github.com/Miragon/bpmnlint-rules/issues/197)) ([b4cfebc](https://github.com/Miragon/bpmnlint-rules/commit/b4cfebc69e810a59915c2ca5317af9656723ae6e))
+
 ## [0.26.0](https://github.com/Miragon/bpmnlint-rules/compare/v0.25.0...v0.26.0) (2026-12-01)
 
 
