@@ -57,7 +57,8 @@ test/                   RuleTester specs, the resolver integration + sync specs,
 test/fixtures/rules/    valid.bpmn / invalid.bpmn pairs per rule (rendered to the docs SVGs)
 test/bench/             the per-rule benchmark: synthetic model, target times, the benchmark itself
 docs/rules/             one documentation page per rule
-plugins/bpmnlint-rules/ the Claude Code plugin: style-guide and layout skills built on the rules (not published to npm)
+skills/                 the agent skills built on the rules (style guide, layout), shipped in the npm
+                        package and as the Claude Code plugin (.claude-plugin/ at the repo root)
 ```
 
 Only `src/rules/miragon/` holds rule source we author; `common`, `camunda-7` and `camunda-8` just
