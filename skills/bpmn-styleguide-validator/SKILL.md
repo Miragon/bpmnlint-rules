@@ -1,8 +1,9 @@
 ---
 name: bpmn-styleguide-validator
 argument-hint: '[path/to/file.bpmn ...]'
-description: "Validates one or more BPMN files against the project's BPMN_STYLE_GUIDE.md in a context of its own and returns a compact violation report per file. Use to keep XML parsing and rule-by-rule judgement out of the main conversation, or to fan validation out over many BPMN files, one run per file."
+description: 'Runs validate-bpmn-style in a read-only context of its own and returns only a compact violation report per file. Use when checking many BPMN files against BPMN_STYLE_GUIDE.md (run it once per file in parallel) or when the XML and rule-by-rule judgement should stay out of the main conversation; for a quick check of one file use validate-bpmn-style.'
 context: fork
+agent: Explore
 model: sonnet
 allowed-tools: Read, Glob, Grep, Bash(npx bpmnlint:*)
 ---
@@ -11,22 +12,18 @@ allowed-tools: Read, Glob, Grep, Bash(npx bpmnlint:*)
 
 Validate BPMN files against the project's `BPMN_STYLE_GUIDE.md` and hand back a short report, so
 the caller's context stays small. You run in a context of your own: in Claude Code this skill forks
-a subagent; another agent runs it as a subagent or a separate session if it can.
+a read-only subagent; another agent runs it as a subagent or a separate session if it can.
 
 Files to validate: $ARGUMENTS
 
 ## Your job
 
-1. Take the BPMN files given above. With none given, glob `**/*.bpmn` in the project, leaving out
-   `node_modules`.
-2. Validate each file with the `validate-bpmn-style` skill, which sits next to this one
-   (`../validate-bpmn-style/SKILL.md`). It reads `BPMN_STYLE_GUIDE.md`, runs `npx bpmnlint` for
-   the rules mapped to bpmnlint and routes every other rule by its `validation` field
-   (`deterministic`, `llm`, `hybrid`).
-3. Return the report below and nothing else.
+Follow the `validate-bpmn-style` skill, which sits next to this one
+(`../validate-bpmn-style/SKILL.md`), for the files above. It picks the files when none are given,
+reads `BPMN_STYLE_GUIDE.md` and says what to do when it is missing, runs `npx bpmnlint` for the
+rules mapped to bpmnlint and routes every other rule by its `validation` field.
 
-If `BPMN_STYLE_GUIDE.md` is missing, return
-`No BPMN_STYLE_GUIDE.md found. Run /build-bpmn-styleguide to create one.` and stop.
+Then return the report below and nothing else.
 
 ## What you return
 
@@ -47,9 +44,3 @@ A file without violations gets one line: `<file>: no violations`.
 - Don't fix violations; suggested fixes go in the report.
 - Don't check consistency across files.
 - Don't start further subagents. A caller that wants fan-out runs this skill once per file.
-
-## Fan-out (for the caller)
-
-- **Many files:** glob the BPMN files once, then run this skill once per file in parallel and merge
-  the reports.
-- **A handful of files:** run it once with all of them; parallel runs aren't worth the overhead.

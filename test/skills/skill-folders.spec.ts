@@ -54,6 +54,9 @@ describe('skills/', () => {
       const description = frontmatterField(skillFolder, 'description') ?? '';
 
       expect(description).not.toBe('');
+      expect(description, 'write it on one line, not as a YAML block scalar').not.toMatch(
+        /^[>|][+-]?$/,
+      );
       expect(description.length).toBeLessThanOrEqual(MAX_DESCRIPTION_LENGTH);
     });
   });

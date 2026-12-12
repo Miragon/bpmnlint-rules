@@ -93,7 +93,8 @@ In Claude Code, install them as a plugin:
 
 Every other agent finds the same skills in the npm package, in
 `node_modules/@miragon/bpmnlint-plugin-rules/skills/<name>/SKILL.md`. They match the rules of the
-version you pinned: copy or link them into the skills folder your agent reads.
+version you pinned: copy or link the whole folder into the skills folder your agent reads, since
+`bpmn-styleguide-validator` runs `validate-bpmn-style` from the folder next to it.
 
 ## Building your own agent
 

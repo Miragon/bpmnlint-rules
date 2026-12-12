@@ -24,7 +24,8 @@ npm install --save-dev --save-exact @miragon/bpmnlint-plugin-rules bpmnlint
 ```
 
 Copy or link the skill folders into the skills folder your agent reads, for example
-`.claude/skills/` or `.agents/skills/`. A tool such as
+`.claude/skills/` or `.agents/skills/`. Take them all: `bpmn-styleguide-validator` runs
+`validate-bpmn-style` from the folder next to it. A tool such as
 [skills-npm](https://github.com/antfu/skills-npm) can do that for you. The skills then move with
 the version you pin.
 
@@ -44,11 +45,7 @@ Or straight from this repository:
 /plugin install bpmnlint-rules@miragon-bpmnlint
 ```
 
-The generated `.bpmnlintrc` needs the linter in the project:
-
-```bash
-npm i -D bpmnlint @miragon/bpmnlint-plugin-rules
-```
+The generated `.bpmnlintrc` needs the linter in the project, installed as above.
 
 ## Included skills
 
