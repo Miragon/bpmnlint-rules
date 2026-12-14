@@ -100,13 +100,18 @@ Linting from code? See the
 
 ## With your AI assistant
 
-The `bpmnlint-rules` Claude Code plugin writes your team's BPMN style guide with the matching
-`.bpmnlintrc`, checks models against it and fixes their layout. Run in Claude Code:
+The `bpmnlint-rules` agent skills write your team's BPMN style guide with the matching
+`.bpmnlintrc`, check models against it and fix their layout. In Claude Code, install them as a
+plugin:
 
 ```text
 /plugin marketplace add Miragon/skills
 /plugin install bpmnlint-rules@miragon-agent-skills
 ```
+
+Any other agent finds the same skills in the package you installed, in
+`node_modules/@miragon/bpmnlint-plugin-rules/skills/`, written for that version's rules. See
+[the skills](skills/README.md).
 
 ## Help and feedback
 

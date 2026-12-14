@@ -102,6 +102,19 @@ function main() {
     );
     step('rule docs ship in the package');
 
+    const installedSkills = path.join(project, 'node_modules', name, 'skills');
+    const shippedSkills = fs
+      .readdirSync(path.join(REPO_ROOT, 'skills'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name);
+    for (const skill of shippedSkills) {
+      assert.ok(
+        fs.existsSync(path.join(installedSkills, skill, 'SKILL.md')),
+        `the ${skill} skill must ship in the package as skills/${skill}/SKILL.md`,
+      );
+    }
+    step(`agent skills ship in the package: ${shippedSkills.join(', ')}`);
+
     // (1) Classic path: a known-bad model trips a Miragon rule via the CLI.
     const badFixture = path.join(project, 'bad.bpmn');
     fs.copyFileSync(

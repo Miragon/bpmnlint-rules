@@ -78,16 +78,23 @@ them blocking for agents, extend `plugin:@miragon/rules/strict` in the config th
 ## Write the conventions down first
 
 Which ID scheme, which names, which layout your team expects is a decision, not a default. The
-[`bpmnlint-rules` Claude Code plugin](https://github.com/Miragon/bpmnlint-rules/tree/main/plugins/bpmnlint-rules)
-asks for those decisions and writes them into a `BPMN_STYLE_GUIDE.md`, together with the matching
-`.bpmnlintrc`. Its `validate-bpmn-style` skill then checks models against the whole guide, including
+[`bpmnlint-rules` agent skills](https://github.com/Miragon/bpmnlint-rules/tree/main/skills)
+ask for those decisions and write them into a `BPMN_STYLE_GUIDE.md`, together with the matching
+`.bpmnlintrc`. Their `validate-bpmn-style` skill then checks models against the whole guide, including
 the conventions a linter can't judge. `verify-model-visually` reviews a model's drawing with the
 layout rules and the rendered image, and `fix-model-layout` repairs what it finds.
+
+In Claude Code, install them as a plugin:
 
 ```bash
 /plugin marketplace add Miragon/skills
 /plugin install bpmnlint-rules@miragon-agent-skills
 ```
+
+Every other agent finds the same skills in the npm package, in
+`node_modules/@miragon/bpmnlint-plugin-rules/skills/<name>/SKILL.md`. They match the rules of the
+version you pinned: copy or link the whole folder into the skills folder your agent reads, since
+`bpmn-styleguide-validator` runs `validate-bpmn-style` from the folder next to it.
 
 ## Building your own agent
 

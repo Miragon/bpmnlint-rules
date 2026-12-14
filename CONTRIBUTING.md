@@ -54,10 +54,12 @@ src/resolver/           BundledResolver: merges every folder's resolver entries
 src/config/             EngineConfig: getDefaultLintConfig / getRulesForEngine
 src/presets/            ready-to-use recommended-for-modeling / -for-automation / all configs
 test/                   RuleTester specs, the resolver integration + sync specs, and fixtures
+test/skills/            checks every skill folder is a valid Agent Skill (name, description)
 test/fixtures/rules/    valid.bpmn / invalid.bpmn pairs per rule (rendered to the docs SVGs)
 test/bench/             the per-rule benchmark: synthetic model, target times, the benchmark itself
 docs/rules/             one documentation page per rule
-plugins/bpmnlint-rules/ the Claude Code plugin: style-guide and layout skills built on the rules (not published to npm)
+skills/                 the agent skills built on the rules (style guide, layout), shipped in the npm
+                        package; also the Claude Code plugin (manifest in skills/.claude-plugin/)
 ```
 
 Only `src/rules/miragon/` holds rule source we author; `common`, `camunda-7` and `camunda-8` just

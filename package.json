@@ -46,7 +46,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "docs/rules/*.md"
+    "docs/rules/*.md",
+    "skills"
   ],
   "engines": {
     "node": ">=22"
