@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
  * that reads Agent Skills (https://agentskills.io/specification) must accept every skill in it:
  * a folder per skill, its `SKILL.md` frontmatter naming the folder and saying what it does.
  */
-const SKILLS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../skills');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SKILLS_DIR = path.join(REPO_ROOT, 'skills');
 const SKILL_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_NAME_LENGTH = 64;
 const MAX_DESCRIPTION_LENGTH = 1024;
@@ -15,8 +16,12 @@ const MAX_DESCRIPTION_LENGTH = 1024;
 function skillFolders(): string[] {
   return fs
     .readdirSync(SKILLS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
     .map((entry) => entry.name);
+}
+
+function json(file: string): Record<string, unknown> {
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
 }
 
 function frontmatterField(skillFolder: string, field: string): string | undefined {
@@ -27,6 +32,16 @@ function frontmatterField(skillFolder: string, field: string): string | undefine
 }
 
 describe('skills/', () => {
+  it('is the Claude Code plugin, which loads every skill folder next to its manifest', () => {
+    const manifest = json(path.join(SKILLS_DIR, '.claude-plugin', 'plugin.json'));
+    const marketplace = json(path.join(REPO_ROOT, '.claude-plugin', 'marketplace.json'));
+
+    expect(manifest.skills).toEqual(['./']);
+    expect(marketplace.plugins).toEqual([
+      expect.objectContaining({ name: manifest.name, source: './skills' }),
+    ]);
+  });
+
   it('holds the skills the package ships', () => {
     expect(skillFolders()).toEqual([
       'bpmn-styleguide-validator',

@@ -16,4 +16,4 @@ docs/.vitepress/cache
 # The Miragon docs kit, vendored byte-exact from Miragon/corporate-identity (check.mjs verifies it).
 
 # Rewritten by release-please (extra-files), which re-serialises the JSON in its own style.
-.claude-plugin/plugin.json
+skills/.claude-plugin/plugin.json

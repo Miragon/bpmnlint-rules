@@ -59,7 +59,7 @@ test/fixtures/rules/    valid.bpmn / invalid.bpmn pairs per rule (rendered to th
 test/bench/             the per-rule benchmark: synthetic model, target times, the benchmark itself
 docs/rules/             one documentation page per rule
 skills/                 the agent skills built on the rules (style guide, layout), shipped in the npm
-                        package and as the Claude Code plugin (.claude-plugin/ at the repo root)
+                        package; also the Claude Code plugin (manifest in skills/.claude-plugin/)
 ```
 
 Only `src/rules/miragon/` holds rule source we author; `common`, `camunda-7` and `camunda-8` just

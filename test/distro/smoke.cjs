@@ -105,7 +105,7 @@ function main() {
     const installedSkills = path.join(project, 'node_modules', name, 'skills');
     const shippedSkills = fs
       .readdirSync(path.join(REPO_ROOT, 'skills'), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
       .map((entry) => entry.name);
     for (const skill of shippedSkills) {
       assert.ok(
