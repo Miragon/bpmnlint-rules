@@ -1,0 +1,117 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+  "jsPlugins": ["./test/guardrails/oxlint-plugin-encapsulation.mjs"],
+  "options": { "typeAware": true },
+  "categories": { "correctness": "error" },
+  "env": { "es2022": true, "node": true },
+  "ignorePatterns": [
+    "dist/**",
+    "coverage/**",
+    ".context/**",
+    "docs/.vitepress/dist/**",
+    "docs/.vitepress/cache/**",
+    "test/fixtures/guardrails/**"
+  ],
+  "rules": {
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-unexpected-multiline": "error",
+    // Oxlint ignores names with a leading underscore by default.
+    "no-unused-vars": ["error", { "varsIgnorePattern": "^$", "argsIgnorePattern": "^$" }],
+    "no-useless-assignment": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "preserve-caught-error": "error",
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts", "test/**/*.{ts,mts,mjs,cjs}"],
+      "rules": {
+        "typescript/consistent-type-imports": [
+          "error",
+          { "prefer": "type-imports", "fixStyle": "inline-type-imports" }
+        ],
+        "curly": ["error", "all"],
+        "id-length": [
+          "error",
+          {
+            "min": 3,
+            "properties": "never",
+            "exceptions": ["el", "id", "is", "x", "y", "fs", "os"]
+          }
+        ],
+        "id-denylist": [
+          "error",
+          "data",
+          "info",
+          "item",
+          "obj",
+          "res",
+          "ret",
+          "temp",
+          "tmp",
+          "val",
+          "foo",
+          "bar"
+        ]
+      }
+    },
+    {
+      // Classes first: behaviour lives in classes, pure helpers in a `utils/` folder.
+      "files": ["src/**/*.ts"],
+      "excludeFiles": ["**/utils/**"],
+      "rules": {
+        "max-classes-per-file": ["error", 1],
+        "encapsulation/no-free-function": "error"
+      }
+    },
+    {
+      // The bpmnlint contract is untyped upstream: moddle elements and rule configs are `any`.
+      "files": ["src/core/**/*.ts"],
+      "rules": { "typescript/no-explicit-any": "off" }
+    },
+    {
+      // Plain JavaScript has no type checker that reports an undeclared name.
+      "files": ["**/*.{mjs,cjs}"],
+      "rules": { "no-undef": "error" }
+    },
+    {
+      "files": ["**/*.cjs"],
+      "env": { "commonjs": true },
+      "rules": { "typescript/no-require-imports": "off" }
+    },
+    {
+      "files": ["test/**/*.spec.ts", "test/**/*.bench.ts"],
+      "plugins": ["vitest"],
+      "rules": {
+        "vitest/expect-expect": "error",
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+        "vitest/no-standalone-expect": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error",
+        // The sync and table specs branch on purpose, and name a `describe` after a loop variable.
+        "vitest/no-conditional-expect": "off",
+        "vitest/valid-title": ["error", { "ignoreTypeOfDescribeName": true }]
+      }
+    }
+  ]
+}

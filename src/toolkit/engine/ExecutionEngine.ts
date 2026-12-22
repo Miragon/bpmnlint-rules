@@ -34,7 +34,7 @@ export class ExecutionEngine {
     return this.declaredEngineOf(definitions);
   }
 
-  private static definitionsOf(node: ModdleElement): ModdleElement | undefined {
+  private static definitionsOf(node: ModdleElement): ModdleElement {
     let current = node;
     while (current && !is(current, 'bpmn:Definitions')) {
       current = current.$parent;

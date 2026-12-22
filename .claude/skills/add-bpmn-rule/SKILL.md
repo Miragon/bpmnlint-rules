@@ -32,7 +32,7 @@ against `ModdleElement`/`Reporter`/`Rule` from `src/core/moddle.ts`) — never i
 a Node built-in or bpmnlint itself (`bpmnlint-utils` is fine); `npm run lint:deps` checks it.
 Helper classes only this rule needs sit next to `index.ts` in the rule's folder, imported directly (see `src/rules/miragon/async-continuations/`). A helper that can be named and
 tested without this rule belongs in `src/toolkit/`, even with one consumer. Classes
-first: no top-level functions outside a `utils/` folder (ESLint enforces it), so a rule's helpers
+first: no top-level functions outside a `utils/` folder (Oxlint enforces it), so a rule's helpers
 are private methods.
 
 ```ts
