@@ -27,7 +27,7 @@ tested with [Vitest](https://vitest.dev/). Node >= 22 is required.
 npm run typecheck     # tsc, no emit
 npm run lint          # ESLint
 npm run format:check  # Prettier, check only (npm run format to write)
-npm run knip          # knip: unused files, dependencies and exports
+npm run knip          # knip: unused files, dependencies and exports, then again without the tests
 npm run lint:deps     # dependency-cruiser architecture check
 npm test              # rule specs (Vitest, driving bpmnlint's RuleTester)
 npm run build         # tsup build into dist/ (ESM + CJS + d.ts)
@@ -57,6 +57,8 @@ test/                   RuleTester specs, the resolver integration + sync specs,
 test/skills/            checks every skill folder is a valid Agent Skill (name, description)
 test/fixtures/rules/    valid.bpmn / invalid.bpmn pairs per rule (rendered to the docs SVGs)
 test/bench/             the per-rule benchmark: synthetic model, target times, the benchmark itself
+test/guardrails/        proves that every architecture rule fires on its planted violation
+test/fixtures/guardrails/ those planted violations, laid out like src/; tsc, Vitest and knip skip them
 docs/rules/             one documentation page per rule
 skills/                 the agent skills built on the rules (style guide, layout), shipped in the npm
                         package; also the Claude Code plugin (manifest in skills/.claude-plugin/)
@@ -66,7 +68,8 @@ Only `src/rules/miragon/` holds rule source we author; `common`, `camunda-7` and
 enumerate upstream rule modules (bpmnlint / camunda-compat) and map them to resolver cache keys —
 `test/rules/camunda-sync.spec.ts` (and `bpmnlint-sync.spec.ts`) fail the build if an upstream bump adds or renames one.
 
-Two boundaries are enforced by `npm run lint:deps` and matter more than they look:
+The layers are enforced by `npm run lint:deps` (`.dependency-cruiser.cjs`). These boundaries matter
+more than they look:
 
 - **A rule may never import another rule.** bpmnlint resolves and instantiates every rule
   independently, so a rule-to-rule import would make one rule's behaviour depend on another's
@@ -76,6 +79,18 @@ Two boundaries are enforced by `npm run lint:deps` and matter more than they loo
   `core/` and itself, and `toolkit/geometry/` is pure math with no BPMN. The helpers work over
   geometry and moddle data only. That is what makes them testable without a linter around them.
   A rule folder's helpers are private to it; everyone else goes through its `index.ts`.
+- **A rule imports only `core/`, `toolkit/` and its own folder.** `toolkit/naming/` and
+  `toolkit/engine/` stand alone; only `toolkit/diagram/` builds on its siblings.
+- **`config/`, `presets/` and `resolver/` never import each other.** They compose the rule sets'
+  `index.ts` over `core/`. The three upstream rule sets import nothing from `src/` but `core/`.
+- **No Node built-ins in `src/`.** The rules also run inside a modeler. For the same reason bpmnlint,
+  camunda-compat and the moddle descriptors enter only through the upstream rule sets and
+  `resolver/`; `bpmnlint-utils` is fine everywhere but in the two leaves, `core/` and
+  `toolkit/geometry/`, which import no package at all.
+
+**A new guardrail comes with its proof.** Every rule in `.dependency-cruiser.cjs` has a file under
+`test/fixtures/guardrails/layers/` that breaks it, and `test/guardrails/layers.spec.ts` fails when a rule
+has none or no longer fires. An exception gets a fixture that must stay clean.
 
 **Where a helper lives.** Ask whether the code can be named, explained and unit-tested without
 mentioning a specific rule. If yes, it is BPMN knowledge and goes to `src/toolkit/` — even with a
@@ -90,9 +105,8 @@ One convention is enforced by `npm run lint` instead: **classes first.** Behavio
 classes (one per file); pure helpers go to a `utils/` folder. ESLint rejects a top-level function
 anywhere else.
 
-`npm run knip` covers what dependency-cruiser structurally cannot: it works per **export**, not
-per module, so it catches a helper that is exported but imported nowhere — and unused
-dependencies in `package.json`.
+`npm run knip` covers what dependency-cruiser structurally cannot: it finds a module or an
+export that nobody but its own test uses, and unused dependencies in `package.json`.
 
 ## Writing a new rule
 

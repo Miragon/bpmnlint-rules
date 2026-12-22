@@ -23,5 +23,6 @@
     "forceConsistentCasingInFileNames": true,
     "ignoreDeprecations": "6.0"
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "types/**/*.d.ts", "docs/scripts/**/*.mjs"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "types/**/*.d.ts", "docs/scripts/**/*.mjs"],
+  "exclude": ["node_modules", "test/fixtures/guardrails"]
 }
