@@ -41,6 +41,6 @@ export const SAVE_POINT_DEFAULTS = {
   eventBasedGateways: { before: 'forbidden', after: 'allowed' },
 
   multiInstanceBodies: { before: 'required', after: 'allowed' },
-} satisfies Record<string, SlotExpectations>;
+} as const satisfies Record<string, SlotExpectations>;
 
 export type SavePointKey = keyof typeof SAVE_POINT_DEFAULTS;

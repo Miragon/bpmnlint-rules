@@ -19,7 +19,9 @@ const USER_TASK =
  * Only `required` and `forbidden` defaults have a reason: an `allowed` slot is never reported, so
  * keys like `businessRuleTasks` or `exclusiveGateways` are missing on purpose.
  */
-export const SAVE_POINT_REASONS: Record<Slot, Partial<Record<SavePointKey, string>>> = {
+export const SAVE_POINT_REASONS: Readonly<
+  Record<Slot, Readonly<Partial<Record<SavePointKey, string>>>>
+> = {
   before: {
     // Remote calls: without a save point a failure rolls back to the last wait state.
     serviceTasks: REMOTE_CALL,

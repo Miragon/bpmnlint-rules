@@ -41,6 +41,9 @@ const isFiniteSpan = (low: number, high: number): boolean =>
 export const isWellFormedBbox = (box: Bbox): boolean =>
   isFiniteSpan(box.minX, box.maxX) && isFiniteSpan(box.minY, box.maxY);
 
+const spansOverlap = (low: number, high: number, otherLow: number, otherHigh: number): boolean =>
+  low < otherHigh && otherLow < high;
+
 /**
  * The side of `outer` that `inner` lies entirely beyond while sharing part of `outer`'s extent along
  * that side: `bottom` for a rect below `outer` that shares some of its x range, `right` for one
@@ -49,8 +52,8 @@ export const isWellFormedBbox = (box: Bbox): boolean =>
  * `outer`.
  */
 export const sideOutside = (inner: Rect, outer: Rect): Side | undefined => {
-  const sharesX = inner.x < outer.x + outer.width && outer.x < inner.x + inner.width;
-  const sharesY = inner.y < outer.y + outer.height && outer.y < inner.y + inner.height;
+  const sharesX = spansOverlap(inner.x, inner.x + inner.width, outer.x, outer.x + outer.width);
+  const sharesY = spansOverlap(inner.y, inner.y + inner.height, outer.y, outer.y + outer.height);
 
   if (sharesX && inner.y + inner.height <= outer.y) {
     return 'top';

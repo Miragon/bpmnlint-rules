@@ -101,7 +101,7 @@ const FALLBACK_ORDER = [
   'bpmn:SequenceFlow',
 ];
 
-const QUALIFIER_MODES = new Set<QualifierMode>(['off', 'optional', 'required']);
+const QUALIFIER_MODES: ReadonlySet<QualifierMode> = new Set(['off', 'optional', 'required']);
 
 /**
  * The event-definition qualifiers BPMN knows. Used only to *detect a lie* — an id that claims,

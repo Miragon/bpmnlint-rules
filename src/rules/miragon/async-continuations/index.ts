@@ -5,7 +5,7 @@ import type { ModdleElement, Reporter, Rule } from '../../../core/moddle';
 import { defineRule } from '../../../core/utils/defineRule';
 import { isDiagramInterchangeRoot } from '../../../toolkit/diagram/utils/elements';
 
-import type { Slot } from './SavePointDefaults';
+import type { SavePointKey, Slot } from './SavePointDefaults';
 import { SavePointFlag } from '../../../toolkit/engine/SavePointFlag';
 import { SavePointLocator } from './SavePointLocator';
 import { SavePointPolicy } from './SavePointPolicy';
@@ -40,26 +40,27 @@ class AsyncContinuations implements Rule {
 
     for (const { flagOwner, key } of this.locator.locate(node)) {
       for (const slot of SLOTS) {
-        const expectation = this.policy.expectationFor(key, slot);
-        const isFlagSet = SavePointFlag.isSet(flagOwner, slot);
-        const flag = SavePointFlag.nameOf(slot);
-
-        if (expectation === 'required' && !isFlagSet) {
-          const reason = this.policy.defaultReasonFor(key, slot, expectation);
-          reporter.report(
-            node.id,
-            reason ?? `Add ${flag}: the save-point policy requires it for ${key}`,
-          );
-        }
-        if (expectation === 'forbidden' && isFlagSet) {
-          const reason = this.policy.defaultReasonFor(key, slot, expectation);
-          reporter.report(
-            node.id,
-            reason ?? `Remove ${flag}: the save-point policy forbids it for ${key}`,
-          );
+        const finding = this.findingFor(key, slot, SavePointFlag.isSet(flagOwner, slot));
+        if (finding !== undefined) {
+          reporter.report(node.id, finding);
         }
       }
     }
+  }
+
+  private findingFor(key: SavePointKey, slot: Slot, isFlagSet: boolean): string | undefined {
+    const expectation = this.policy.expectationFor(key, slot);
+    const flag = SavePointFlag.nameOf(slot);
+
+    if (expectation === 'required' && !isFlagSet) {
+      const reason = this.policy.defaultReasonFor(key, slot, expectation);
+      return reason ?? `Add ${flag}: the save-point policy requires it for ${key}`;
+    }
+    if (expectation === 'forbidden' && isFlagSet) {
+      const reason = this.policy.defaultReasonFor(key, slot, expectation);
+      return reason ?? `Remove ${flag}: the save-point policy forbids it for ${key}`;
+    }
+    return undefined;
   }
 }
 

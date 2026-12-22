@@ -110,6 +110,17 @@ and a top-level function anywhere else in `src/`, also as a default export or in
 object or array (`encapsulation/no-free-function` in `test/guardrails/oxlint-plugin-encapsulation.mjs`). Constants,
 types and re-exports need no class, and tests may use free functions.
 
+The lint config also keeps `src/` small, closed and deterministic:
+
+- **Limits.** Complexity 10, nesting depth 3, 4 parameters, 40 lines per function and 250 per file,
+  blank lines and comments not counted. Split the code, do not raise the limit.
+- **No shared state.** Every linter shares what a module or a static field holds. So no `let`, no
+  writable static field and no writable `Map` or `Set` there, and an exported object, array or
+  collection is closed with `as const`, a readonly type or `Object.freeze`. An array or object that
+  stays inside its module is not checked: do not write to it.
+- **No console, clock, randomness, locale or `process`.** The same diagram gives the same findings,
+  in Node and in a modeler.
+
 Lint rules live in `.oxlintrc.json`, exceptions as well: inline `eslint-disable` or `oxlint-disable`
 comments in `src/` and `test/` fail `test/guardrails/no-lint-suppressions.spec.ts`.
 

@@ -7,6 +7,14 @@ const CATEGORY_LABEL: Record<Category, string> = {
   activity: 'an activity',
 };
 
+interface WrongSide {
+  direction: Direction;
+  id: string;
+  side: Side;
+  category: Category;
+  allowed: readonly Side[];
+}
+
 /**
  * The findings `flow-connection-side` reports.
  */
@@ -17,13 +25,7 @@ export class ConnectionSideMessages {
     return `Sequence flow connects to <${id}> on a diagonal; a gateway must connect at one of its four tips`;
   }
 
-  wrongSide(
-    direction: Direction,
-    id: string,
-    side: Side,
-    category: Category,
-    allowed: Side[],
-  ): string {
+  wrongSide({ direction, id, side, category, allowed }: WrongSide): string {
     const sides =
       allowed.length <= 1
         ? (allowed[0] ?? '')

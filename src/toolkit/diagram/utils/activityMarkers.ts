@@ -19,9 +19,13 @@ const SINGLE_MARKER_REACH = 8;
 const NEIGHBOUR_MARKER_REACH = 25;
 const TASK_TYPE_ICON = { x: 5, y: 5, width: 21, height: 18 };
 
-function markerRowZone({ el, bounds, isExpanded }: PlaneShape): Rect | null {
+const carriesCollapsedMarker = ({ el, isExpanded }: PlaneShape): boolean =>
+  inst(el, 'bpmn:CallActivity') || (inst(el, 'bpmn:SubProcess') && !isExpanded);
+
+function markerRowZone(shape: PlaneShape): Rect | null {
+  const { el, bounds } = shape;
   const isAdHoc = inst(el, 'bpmn:AdHocSubProcess');
-  const isCollapsed = inst(el, 'bpmn:CallActivity') || (inst(el, 'bpmn:SubProcess') && !isExpanded);
+  const isCollapsed = carriesCollapsedMarker(shape);
   const hasLoop = !!el.loopCharacteristics;
 
   if (!isAdHoc && !isCollapsed && !hasLoop) {

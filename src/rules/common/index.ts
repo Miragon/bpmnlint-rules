@@ -51,7 +51,7 @@ export const extendsLayer = 'bpmnlint:recommended';
 /** The shared generic BPMN correctness rule-set (bpmnlint's own `recommended`). */
 export const commonRules = recommended;
 
-export const resolverEntries: ResolverEntries = {
+export const resolverEntries: Readonly<ResolverEntries> = {
   'config:bpmnlint/recommended': recommended,
   'config:bpmnlint/all': all,
   'config:bpmnlint/correctness': correctness,
