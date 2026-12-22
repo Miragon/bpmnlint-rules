@@ -6,9 +6,10 @@
         "src/rules/miragon/index.ts!",
         "src/rules/miragon/*/index.ts!",
         "test/**/*.spec.ts",
-        "test/distro/*.{cjs,mjs}"
+        "test/distro/*.{cjs,mjs}",
+        "!test/fixtures/guardrails/**"
       ],
-      "project": ["src/**/*.ts", "test/**/*.{ts,cjs,mjs}"]
+      "project": ["src/**/*.ts!", "test/**/*.{ts,cjs,mjs}", "!test/fixtures/guardrails/**"]
     },
     "docs": {
       "entry": ["scripts/*.mjs", ".vitepress/theme/*.data.ts"],

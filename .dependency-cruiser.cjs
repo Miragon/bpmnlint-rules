@@ -3,11 +3,11 @@
  *
  * Layering (imports only ever point "down"):
  *   index / plugin        -> presets, config, resolver, rules, core, toolkit (public surface)
- *   presets / config      -> the rule-set folders' data + core       (compose layers)
- *   resolver              -> the rule-set folders' resolverEntries
+ *   config / presets / resolver -> the rule-set folders' index.ts + core     (compose layers)
  *   rules/miragon/<rule>  -> toolkit/, core/, its own folder         (a rule is a check over helpers)
  *   rules/{common,camunda-7,camunda-8} -> core/, upstream packages   (static-import glue)
- *   toolkit/              -> core/, other toolkit folders            (BPMN knowledge rules reuse)
+ *   toolkit/diagram/      -> core/, other toolkit folders            (BPMN knowledge rules reuse)
+ *   toolkit/{naming,engine}/ -> core/, its own folder
  *   toolkit/geometry/     -> (leaf)                                  (pure math, no BPMN)
  *   core/                 -> (leaf)                                  (the bpmnlint contract)
  *
@@ -16,6 +16,12 @@
  *    rule-agnostic logic to toolkit/. A rule folder's index.ts (rules/miragon/<rule>/index.ts) is
  *    its only entry; the rest of the folder is private to it.
  *  - core/ and toolkit/ never reach up into rules/config/presets/resolver.
+ *  - src/ runs in a modeler as well as in Node: no Node built-ins, and the bpmnlint runtime,
+ *    camunda-compat and the moddle descriptors only in the glue folders and the resolver
+ *    (`bpmnlint-utils` is free to use, except in the two leaves).
+ *
+ * test/guardrails/layers.spec.ts plants one violation per rule and proves that it fires. Modules
+ * nobody imports are knip's job.
  */
 module.exports = {
   forbidden: [
@@ -31,7 +37,7 @@ module.exports = {
       comment: 'core/ is the bpmnlint contract every other folder builds on; it imports nothing.',
       severity: 'error',
       from: { path: '^src/core/' },
-      to: { path: '^src/', pathNot: '^src/core/' },
+      to: { path: ['^src/', 'node_modules/'], pathNot: '^src/core/' },
     },
     {
       name: 'toolkit-not-upwards',
@@ -45,7 +51,7 @@ module.exports = {
       comment: 'toolkit/geometry/ is pure math and must not depend on BPMN knowledge.',
       severity: 'error',
       from: { path: '^src/toolkit/geometry/' },
-      to: { path: '^src/', pathNot: '^src/toolkit/geometry/' },
+      to: { path: ['^src/', 'node_modules/'], pathNot: '^src/toolkit/geometry/' },
     },
     {
       name: 'no-rule-to-rule',
@@ -77,17 +83,85 @@ module.exports = {
       to: { path: '^src/(config|presets|resolver)/' },
     },
     {
-      name: 'no-dead-helpers',
-      comment: 'A core/ or toolkit/ module nobody imports is dead code — delete it or wire it up.',
+      name: 'upstream-glue-only-core',
+      comment: 'The upstream rule sets are static-import glue: from src/ they only need core/.',
       severity: 'error',
-      from: { orphan: true, path: '^src/(core|toolkit)/.+\\.ts$' },
-      to: {},
+      from: { path: '^src/rules/(common|camunda-7|camunda-8)/' },
+      to: { path: '^src/', pathNot: '^src/(core|rules/(common|camunda-7|camunda-8))/' },
+    },
+    {
+      name: 'glue-sets-independent',
+      comment: 'Each upstream rule set stands alone; config/ and resolver/ combine them.',
+      severity: 'error',
+      from: { path: '^src/rules/(common|camunda-7|camunda-8)/' },
+      to: {
+        path: '^src/rules/(common|camunda-7|camunda-8)/',
+        pathNot: '^src/rules/$1/',
+      },
+    },
+    {
+      name: 'rule-only-toolkit-core',
+      comment: 'A rule builds on core/, toolkit/ and its own folder, never on the package surface.',
+      severity: 'error',
+      from: { path: '^src/rules/miragon/[^/]+/' },
+      to: { path: '^src/', pathNot: '^src/(core|toolkit|rules/miragon)/' },
+    },
+    {
+      name: 'composing-only-rules-core',
+      comment: "config/, presets/ and resolver/ compose the rule sets' index.ts over core/.",
+      severity: 'error',
+      from: { path: '^src/(config|presets|resolver)/' },
+      to: {
+        path: '^src/',
+        pathNot: ['^src/(core|config|presets|resolver)/', '^src/rules/[^/]+/index\\.ts$'],
+      },
+    },
+    {
+      name: 'composing-independent',
+      comment: 'config/, presets/ and resolver/ are alternatives to each other, not layers.',
+      severity: 'error',
+      from: { path: '^src/(config|presets|resolver)/' },
+      to: { path: '^src/(config|presets|resolver)/', pathNot: '^src/$1/' },
+    },
+    {
+      name: 'toolkit-siblings',
+      comment: 'toolkit/naming/ and toolkit/engine/ stand alone; only diagram/ builds on siblings.',
+      severity: 'error',
+      from: { path: '^src/toolkit/(naming|engine)/' },
+      to: { path: '^src/toolkit/', pathNot: '^src/toolkit/$1/' },
+    },
+    {
+      name: 'no-node-builtins',
+      comment: 'Rules also run in a modeler without Node, so src/ must not need its built-ins.',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { dependencyTypes: ['core'] },
+    },
+    {
+      name: 'bpmnlint-runtime-only-in-glue',
+      comment:
+        'Upstream rules, the bpmnlint runtime and moddle descriptors enter through the glue only.',
+      severity: 'error',
+      from: {
+        path: '^src/',
+        pathNot: '^src/(rules/(common|camunda-7|camunda-8)|resolver)/',
+      },
+      to: {
+        path: 'node_modules/(bpmnlint|bpmnlint-plugin-camunda-compat|camunda-bpmn-moddle|zeebe-bpmn-moddle)/',
+      },
+    },
+    {
+      name: 'no-folder-cycle',
+      comment: 'Two folders that import each other are one module in disguise.',
+      severity: 'error',
+      scope: 'folder',
+      from: {},
+      to: { circular: true },
     },
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
     tsPreCompilationDeps: true,
-    includeOnly: '^src/',
-    exclude: { path: '^(test|node_modules)/' },
+    exclude: { path: '^test/' },
   },
 };
