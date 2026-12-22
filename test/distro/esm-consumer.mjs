@@ -41,10 +41,14 @@ assert.deepEqual(errorsOf(good), [], 'a clean model should report no error');
 
 // The engine layer: the moddle descriptor is inlined data, and each layer lints without a rule
 // error.
-const c8 = getDefaultLintConfig({ engine: 'c8' });
-assert.equal(typeof c8.moddleExtensions.zeebe, 'object', 'the zeebe descriptor must be inlined');
-for (const extendsLayer of c8.extends) {
-  const reports = await lint('./good.bpmn', { ...c8, extends: [extendsLayer] });
+const c8Config = getDefaultLintConfig({ engine: 'c8' });
+assert.equal(
+  typeof c8Config.moddleExtensions.zeebe,
+  'object',
+  'the zeebe descriptor must be inlined',
+);
+for (const extendsLayer of c8Config.extends) {
+  const reports = await lint('./good.bpmn', { ...c8Config, extends: [extendsLayer] });
   const ruleErrors = Object.values(reports)
     .flat()
     .filter((report) => report.category === 'rule-error');

@@ -25,7 +25,7 @@ tested with [Vitest](https://vitest.dev/). Node >= 22 is required.
 
 ```bash
 npm run typecheck     # tsc, no emit
-npm run lint          # ESLint
+npm run lint          # Oxlint, type-aware
 npm run format:check  # Prettier, check only (npm run format to write)
 npm run knip          # knip: unused files, dependencies and exports, then again without the tests
 npm run lint:deps     # dependency-cruiser architecture check
@@ -57,7 +57,8 @@ test/                   RuleTester specs, the resolver integration + sync specs,
 test/skills/            checks every skill folder is a valid Agent Skill (name, description)
 test/fixtures/rules/    valid.bpmn / invalid.bpmn pairs per rule (rendered to the docs SVGs)
 test/bench/             the per-rule benchmark: synthetic model, target times, the benchmark itself
-test/guardrails/        proves that every architecture rule fires on its planted violation
+test/guardrails/        our own Oxlint rules, and the proof that every architecture and lint rule fires
+                        on its planted violation
 test/fixtures/guardrails/ those planted violations, laid out like src/; tsc, Vitest and knip skip them
 docs/rules/             one documentation page per rule
 skills/                 the agent skills built on the rules (style guide, layout), shipped in the npm
@@ -90,7 +91,9 @@ more than they look:
 
 **A new guardrail comes with its proof.** Every rule in `.dependency-cruiser.cjs` has a file under
 `test/fixtures/guardrails/layers/` that breaks it, and `test/guardrails/layers.spec.ts` fails when a rule
-has none or no longer fires. An exception gets a fixture that must stay clean.
+has none or no longer fires. The same holds for every rule named in `.oxlintrc.json`, with
+`test/fixtures/guardrails/lint/` and `test/guardrails/lint-rules-fire.spec.ts`. An exception gets a
+fixture that must stay clean.
 
 **Where a helper lives.** Ask whether the code can be named, explained and unit-tested without
 mentioning a specific rule. If yes, it is BPMN knowledge and goes to `src/toolkit/` — even with a
@@ -102,8 +105,13 @@ classes, imported directly, no barrel). The build emits each rule at
 `geometry` namespaces (`src/index.ts`).
 
 One convention is enforced by `npm run lint` instead: **classes first.** Behaviour lives in
-classes (one per file); pure helpers go to a `utils/` folder. ESLint rejects a top-level function
-anywhere else.
+classes (one per file); pure helpers go to a `utils/` folder. Oxlint rejects a second class in a file
+and a top-level function anywhere else in `src/`, also as a default export or inside a module-level
+object or array (`encapsulation/no-free-function` in `test/guardrails/oxlint-plugin-encapsulation.mjs`). Constants,
+types and re-exports need no class, and tests may use free functions.
+
+Lint rules live in `.oxlintrc.json`, exceptions as well: inline `eslint-disable` or `oxlint-disable`
+comments in `src/` and `test/` fail `test/guardrails/no-lint-suppressions.spec.ts`.
 
 `npm run knip` covers what dependency-cruiser structurally cannot: it finds a module or an
 export that nobody but its own test uses, and unused dependencies in `package.json`.

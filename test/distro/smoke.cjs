@@ -147,9 +147,10 @@ function main() {
         `resolveRule(${pkg}/${rule})`,
       );
     }
-    const c8 = dist.getDefaultLintConfig({ engine: 'c8' });
+    const c8Config = dist.getDefaultLintConfig({ engine: 'c8' });
     assert.ok(
-      Array.isArray(c8.extends) && c8.extends.includes('plugin:camunda-compat/camunda-cloud-8-11'),
+      Array.isArray(c8Config.extends) &&
+        c8Config.extends.includes('plugin:camunda-compat/camunda-cloud-8-11'),
       'c8 config must extend the Camunda 8 layer',
     );
     const c87 = dist.getDefaultLintConfig({ engine: 'c8', engineVersion: '8.7.0' });

@@ -63,7 +63,7 @@
     "test:watch": "vitest",
     "bench": "npm run build && vitest run --config vitest.bench.config.ts",
     "test:distro": "node test/distro/smoke.cjs",
-    "lint": "eslint .",
+    "lint": "oxlint --deny-warnings",
     "lint:deps": "depcruise src --config .dependency-cruiser.cjs --output-type err",
     "lint:bpmn": "bpmnlint \"test/fixtures/valid/*.bpmn\"",
     "knip": "knip && knip --production --include files,exports",
@@ -86,18 +86,15 @@
     "zeebe-bpmn-moddle": "2.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
     "bpmnlint": "12.2.0",
     "dependency-cruiser": "18.9.1",
-    "eslint": "10.16.0",
-    "eslint-config-prettier": "10.2.0",
-    "globals": "17.15.0",
     "knip": "6.55.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.10.2",
     "tsup": "9.0.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
   },
   "repository": {

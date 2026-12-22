@@ -94,7 +94,7 @@ declare module 'bpmnlint/lib/testers/rule-tester' {
   export type ExpectedReport = { id: string; message: string; path?: string[] | null };
 
   export type TestCase = {
-    moddleElement: Promise<unknown> | unknown;
+    moddleElement: unknown;
     name?: string;
     config?: unknown;
     /**
