@@ -52,7 +52,10 @@ npm run typecheck && npm run lint && npm run format:check && npm run knip \
   `npm run lint` rejects a top-level function anywhere else. A rule is a class wrapped by
   `defineRule` (`src/core/utils/defineRule.ts`); a layout rule extends `PlaneRule`.
 - **`src/core/` and `src/toolkit/` never import upwards, and a rule never imports another rule** —
-  enforced by `npm run lint:deps`. Reusable logic goes in `src/toolkit/`; `npm run knip` catches
-  exports imported nowhere.
+  enforced by `npm run lint:deps`, like every other layer in `.dependency-cruiser.cjs`. Reusable
+  logic goes in `src/toolkit/`; `npm run knip` catches exports imported nowhere.
+- **Change the code, not the guardrail.** When Oxlint, dependency-cruiser, knip or a spec in
+  `test/guardrails/` fails, fix the code; loosen a rule only when the user agrees, and say why in the
+  PR. A new guardrail ships with a planted violation in `test/fixtures/guardrails/` that proves it fires.
 - **Rules must be deterministic and free of false positives.** When in doubt keep a rule out of
   the `recommended-for-*` layers or ship it at `warn`. Layout rules decide on DI coordinates, never on guesswork.

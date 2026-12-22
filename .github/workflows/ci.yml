@@ -22,6 +22,29 @@ jobs:
       - name: Verify exact-pinned dependencies
         uses: Miragon/pin-npm-dependencies@3f7f02fa2454cdd2cdb65df19b081c0d77d301a5 # v1.2.2
 
+  # Changing a guardrail is allowed, but never in passing: the pull request shows a warning on it.
+  guardrails:
+    name: Point out changed guardrails
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit and its first parent, the target branch.
+          fetch-depth: 2
+
+      - name: Annotate every changed guardrail file
+        run: |
+          changed="$(git diff --name-only HEAD^1 HEAD -- \
+            .oxlintrc.json .dependency-cruiser.cjs knip.json tsconfig.json \
+            test/fixtures/guardrails test/guardrails .claude)"
+          [ -z "$changed" ] && exit 0
+          echo "### Changed guardrails" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r file; do
+            echo "::warning file=${file},title=Guardrail changed::${file} is a guardrail. Say in the pull request why it changes."
+            echo "- \`${file}\`" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$changed"
+
   ci:
     runs-on: ubuntu-latest
     steps:
