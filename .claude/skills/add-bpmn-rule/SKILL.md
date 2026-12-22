@@ -136,6 +136,7 @@ helpers added to `src/toolkit/` get their own direct unit `verify`/`expect` case
   so pages don't read as machine-written. Every existing page under `docs/rules/` already conforms,
   so any of them doubles as a worked example.
 - README: add a row to the **## Rules** table linking `docs/rules/<name>.md`.
+  `test/rules/completeness.spec.ts` fails while any of these parts (spec, fixtures, page, row) is missing.
 - Render the SVGs: `npm run docs:examples` (needs network + Chromium). If unavailable, land the
   `.bpmn` fixtures + docs now and regenerate the assets later — `examples.spec.ts` only needs the
   fixtures.

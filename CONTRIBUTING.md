@@ -132,7 +132,9 @@ export that nobody but its own test uses, and unused dependencies in `package.js
    other element. A model that is "valid" only w.r.t. its own rule is a docs example that quietly
    teaches broken modeling.
 3. **Docs page.** Add `docs/rules/<name>.md` explaining what the rule catches, why it matters, and
-   the valid/invalid example pair.
+   the valid/invalid example pair, and a row in the README's rules table.
+   `test/rules/completeness.spec.ts` fails while a rule folder has no registration, spec, example
+   pair, docs page or README row.
 4. **Wire it in.** Import the factory in `src/rules/miragon/index.ts` and add it to
    `ruleFactoriesByName` as `[<factory>.ruleName]: <factory>` — `miragonRuleFactories`,
    `resolverEntries` and the `MiragonRuleName` type pick it up automatically, and the bundled
