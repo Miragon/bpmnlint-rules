@@ -20,20 +20,16 @@ const withinSpan = (value: number, low: number, high: number, tolerance: number)
 export function attachSide(point: Point, rect: Rect, tolerance = 5): Side | null {
   const right = rect.x + rect.width;
   const bottom = rect.y + rect.height;
+  const isBesideRect = withinSpan(point.y, rect.y, bottom, tolerance);
+  const isAboveOrBelowRect = withinSpan(point.x, rect.x, right, tolerance);
 
-  const sides: Side[] = [];
-  if (near(point.x, rect.x, tolerance) && withinSpan(point.y, rect.y, bottom, tolerance)) {
-    sides.push('left');
-  }
-  if (near(point.x, right, tolerance) && withinSpan(point.y, rect.y, bottom, tolerance)) {
-    sides.push('right');
-  }
-  if (near(point.y, rect.y, tolerance) && withinSpan(point.x, rect.x, right, tolerance)) {
-    sides.push('top');
-  }
-  if (near(point.y, bottom, tolerance) && withinSpan(point.x, rect.x, right, tolerance)) {
-    sides.push('bottom');
-  }
+  const isOnSide: Record<Side, boolean> = {
+    left: isBesideRect && near(point.x, rect.x, tolerance),
+    right: isBesideRect && near(point.x, right, tolerance),
+    top: isAboveOrBelowRect && near(point.y, rect.y, tolerance),
+    bottom: isAboveOrBelowRect && near(point.y, bottom, tolerance),
+  };
+  const sides = (Object.keys(isOnSide) as Side[]).filter((side) => isOnSide[side]);
 
   return sides.length === 1 ? sides[0]! : null;
 }

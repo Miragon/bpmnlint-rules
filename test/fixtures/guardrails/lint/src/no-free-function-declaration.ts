@@ -1,3 +1,3 @@
 function planted(): void {}
 
-export const used = [planted];
+export const used = planted;

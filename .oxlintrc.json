@@ -84,6 +84,42 @@
       }
     },
     {
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "complexity": ["error", 10],
+        "max-depth": ["error", 3],
+        "max-params": ["error", 4],
+        "max-lines-per-function": [
+          "error",
+          { "max": 40, "skipBlankLines": true, "skipComments": true }
+        ],
+        "max-lines": ["error", { "max": 250, "skipBlankLines": true, "skipComments": true }],
+        // A module's constants are shared by every linter that loads it: nobody may change them.
+        "encapsulation/no-module-state": "error",
+        "encapsulation/no-open-export": "error",
+        // The same diagram gives the same findings, everywhere and every time.
+        "no-console": "error",
+        "no-restricted-properties": [
+          "error",
+          { "object": "Math", "property": "random", "message": "Rules must be deterministic." },
+          { "property": "localeCompare", "message": "Sorts differently per machine locale." }
+        ],
+        "no-restricted-globals": [
+          "error",
+          { "name": "Date", "message": "Rules must be deterministic." },
+          { "name": "performance", "message": "Rules must be deterministic." },
+          { "name": "crypto", "message": "Rules must be deterministic." },
+          { "name": "Intl", "message": "Formats differently per machine locale." },
+          {
+            "name": "globalThis",
+            "message": "Name the global directly, so the other bans see it."
+          },
+          { "name": "global", "message": "Rules also run in a modeler without Node." },
+          { "name": "process", "message": "Rules also run in a modeler without Node." }
+        ]
+      }
+    },
+    {
       // The bpmnlint contract is untyped upstream: moddle elements and rule configs are `any`.
       "files": ["src/core/**/*.ts"],
       "rules": { "typescript/no-explicit-any": "off" }

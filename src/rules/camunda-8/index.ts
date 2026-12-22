@@ -107,12 +107,12 @@ export const configNames = Object.keys(camundaCompat.configs).filter((name) =>
 );
 
 /** The moddle extension the C8 rules read (`zeebe:` typed properties). */
-export const moddleExtension = { prefix: 'zeebe', descriptor: zeebeModdle };
+export const moddleExtension = { prefix: 'zeebe', descriptor: zeebeModdle } as const;
 
 /** The C8 deployability rule-set (the camunda-compat shareable config). */
 export const camunda8Rules = camundaCompat.configs[CONFIG];
 
-export const resolverEntries: ResolverEntries = {
+export const resolverEntries: Readonly<ResolverEntries> = {
   ...Object.fromEntries(
     configNames.map((name) => [`config:${PLUGIN}/${name}`, camundaCompat.configs[name]]),
   ),

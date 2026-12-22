@@ -1,6 +1,7 @@
 import { PlaneRule } from '../../../toolkit/diagram';
 import type { DiagramPlane } from '../../../toolkit/diagram';
 import { attachSide, gatewayTipSide, stubLength } from '../../../toolkit/geometry';
+import type { Side } from '../../../toolkit/geometry';
 import type { Reporter } from '../../../core/moddle';
 import { defineRule } from '../../../core/utils/defineRule';
 import { ConnectionSideMessages } from './ConnectionSideMessages';
@@ -84,8 +85,9 @@ class FlowConnectionSide extends PlaneRule {
     plane: DiagramPlane,
     reporter: Reporter,
     route: Route,
-    { direction, ref, point, neighbor }: Endpoint,
+    endpoint: Endpoint,
   ): void {
+    const { direction, ref, point } = endpoint;
     if (!ref || !point) {
       return;
     }
@@ -110,16 +112,27 @@ class FlowConnectionSide extends PlaneRule {
     if (!allowed.includes(side)) {
       reporter.report(
         route.flowId,
-        this.messages.wrongSide(direction, ref.id, side, category, allowed),
+        this.messages.wrongSide({ direction, id: ref.id, side, category, allowed }),
       );
       return;
     }
 
-    if (this.minStubLength > 0 && neighbor) {
-      const stub = stubLength(point, neighbor, side);
-      if (stub < this.minStubLength) {
-        reporter.report(route.flowId, this.messages.shortStub(direction, ref.id, side, stub));
-      }
+    this.checkStub(reporter, route, endpoint, side);
+  }
+
+  private checkStub(
+    reporter: Reporter,
+    route: Route,
+    { direction, ref, point, neighbor }: Endpoint,
+    side: Side,
+  ): void {
+    if (this.minStubLength <= 0 || !point || !neighbor) {
+      return;
+    }
+
+    const stub = stubLength(point, neighbor, side);
+    if (stub < this.minStubLength) {
+      reporter.report(route.flowId, this.messages.shortStub(direction, ref.id, side, stub));
     }
   }
 }

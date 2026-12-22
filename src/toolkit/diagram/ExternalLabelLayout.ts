@@ -225,25 +225,27 @@ export class ExternalLabelLayout {
    * that no longer fits together with the part before it.
    */
   private semanticShorten(line: string, maxLength: number): string {
+    if (!WORD_SEPARATOR.test(line)) {
+      return '';
+    }
+
     const shortenedParts: string[] = [];
     let length = 0;
 
-    if (WORD_SEPARATOR.test(line)) {
-      for (const part of this.splitAtSeparators(line)) {
-        if (!part) {
-          break;
+    for (const part of this.splitAtSeparators(line)) {
+      if (!part) {
+        break;
+      }
+
+      if (part.length + length < maxLength) {
+        shortenedParts.push(part);
+        length += part.length;
+      } else {
+        if (part === '-' || part === SOFT_BREAK) {
+          shortenedParts.pop();
         }
 
-        if (part.length + length < maxLength) {
-          shortenedParts.push(part);
-          length += part.length;
-        } else {
-          if (part === '-' || part === SOFT_BREAK) {
-            shortenedParts.pop();
-          }
-
-          break;
-        }
+        break;
       }
     }
 

@@ -116,7 +116,7 @@ export const miragonLayers: Readonly<Record<MiragonLayerName, Readonly<BpmnlintC
   });
 
 /** This folder's fragment of the bundled StaticResolver cache. */
-export const resolverEntries: ResolverEntries = {
+export const resolverEntries: Readonly<ResolverEntries> = {
   ...Object.fromEntries(
     Object.entries(miragonLayers).map(([layerName, layer]) => [
       `config:${MIRAGON_PLUGIN}/${layerName}`,

@@ -33,12 +33,12 @@ export const configNames = Object.keys(camundaCompat.configs).filter((name) =>
 );
 
 /** The moddle extension the C7 rules read (`camunda:` typed properties). */
-export const moddleExtension = { prefix: 'camunda', descriptor: camundaModdle };
+export const moddleExtension = { prefix: 'camunda', descriptor: camundaModdle } as const;
 
 /** The C7 deployability rule-set (the camunda-compat shareable config). */
 export const camunda7Rules = camundaCompat.configs[CONFIG];
 
-export const resolverEntries: ResolverEntries = {
+export const resolverEntries: Readonly<ResolverEntries> = {
   ...Object.fromEntries(
     configNames.map((name) => [`config:${PLUGIN}/${name}`, camundaCompat.configs[name]]),
   ),
