@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@braintree/sanitize-url": "7.1.2",
-    "@miragon/docs-starter": "2.1.0",
+    "@miragon/docs-starter": "3.0.0",
     "bpmn-js": "18.33.1",
     "camunda-transaction-boundaries": "2.0.0",
     "cytoscape": "3.35.1",
