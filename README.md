@@ -64,7 +64,7 @@ The rules the plugin adds, each linked to its examples:
 
 ## Install
 
-You need Node.js 22 or later. Install the plugin with bpmnlint, pinned:
+You need Node.js 24 or later. Install the plugin with bpmnlint, pinned:
 
 ```bash
 npm install --save-dev --save-exact @miragon/bpmnlint-plugin-rules bpmnlint
