@@ -110,7 +110,7 @@
   ],
   "overrides": {
     "vitepress": {
-      "vite": "6.4.5"
+      "vite": "6.4.6"
     },
     "vitepress-plugin-mermaid": {
       "mermaid": "12.4.0"
