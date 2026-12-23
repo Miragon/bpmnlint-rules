@@ -19,7 +19,7 @@ npm test
 ```
 
 This is a single-package TypeScript library, built with [tsup](https://tsup.egoist.dev/) and
-tested with [Vitest](https://vitest.dev/). Node >= 22 is required.
+tested with [Vitest](https://vitest.dev/). Node >= 24 is required.
 
 ## Scripts (the quality gate)
 
@@ -35,7 +35,7 @@ npm run bench         # build, then time every rule on its own against a large s
 npm run test:distro   # pack + install the tarball, then drive the bpmnlint CLI + resolver (require + import)
 ```
 
-All of these run in CI on Node 22 for every push and pull request. Run them locally before
+All of these run in CI on Node 26 (`.nvmrc`) for every push and pull request. Run them locally before
 opening a PR — the "Before opening a PR" section below is the exact sequence.
 
 ## How the package is laid out
