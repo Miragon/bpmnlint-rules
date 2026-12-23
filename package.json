@@ -113,7 +113,7 @@
       "vite": "6.4.6"
     },
     "vitepress-plugin-mermaid": {
-      "mermaid": "12.4.0"
+      "mermaid": "12.4.1"
     }
   }
 }
