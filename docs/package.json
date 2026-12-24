@@ -19,7 +19,7 @@
     "debug": "4.4.3",
     "esbuild": "0.28.2",
     "mermaid": "12.4.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "vitepress": "1.6.4",
     "vitepress-plugin-llms": "1.15.0",
     "vitepress-plugin-mermaid": "2.0.17",
