@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.28.0](https://github.com/Miragon/bpmnlint-rules/compare/v0.27.0...v0.28.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* move to Node 26.15.1 and require Node 24 ([#220](https://github.com/Miragon/bpmnlint-rules/issues/220))
+
+### Bug Fixes
+
+* **deps:** bump vite override to 6.4.6 (GHSA critical) ([#217](https://github.com/Miragon/bpmnlint-rules/issues/217)) ([9d941a0](https://github.com/Miragon/bpmnlint-rules/commit/9d941a0e18d4eed66d0defd324863b42ada8673e))
+
+
+### Build System
+
+* move to Node 26.15.1 and require Node 24 ([#220](https://github.com/Miragon/bpmnlint-rules/issues/220)) ([c1829d5](https://github.com/Miragon/bpmnlint-rules/commit/c1829d5d61e3f6b7d4063d873706584113fa217f))
+
 ## [0.27.0](https://github.com/Miragon/bpmnlint-rules/compare/v0.26.0...v0.27.0) (2026-12-22)
 
 
