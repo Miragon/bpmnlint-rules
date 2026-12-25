@@ -13,22 +13,22 @@ Interactively author `BPMN_STYLE_GUIDE.md` — a **human-readable handbook** tha
 
 - This skill describes **BPMN conventions only** — NOT code patterns (workers, adapters, frameworks are out of scope).
 - The output is **prose first, YAML second**. A reader should be able to skim the document and know how to model; tooling reads the YAML annotations to enforce the rules.
-- Map a rule to bpmnlint only through `resources/bpmnlint-mapping.md`. Never invent rule names or options; a rule without a mapping keeps its `pattern` or stays `llm`.
+- Map a rule to bpmnlint only through `references/bpmnlint-mapping.md`. Never invent rule names or options; a rule without a mapping keeps its `pattern` or stays `llm`.
 - Never modify existing BPMN files or source code.
 - If `BPMN_STYLE_GUIDE.md` already exists, ask whether to overwrite, extend, or abort. The same goes for an existing `.bpmnlintrc`: merge, overwrite, or skip.
 - Use `AskUserQuestion` for every user decision. Default to `[RECOMMENDED]` answers; let the user accept in one keystroke.
-- Always load `resources/example-bpmn-style-guide.md` before emitting. It is the canonical shape to copy.
+- Always load `references/example-bpmn-style-guide.md` before emitting. It is the canonical shape to copy.
 
 ## Reference Material
 
 Load these files as needed during the wizard. They're part of the skill, not the project.
 
-- `resources/example-bpmn-style-guide.md` — canonical output shape. Emit files that match its structure.
-- `resources/bpmnlint-mapping.md` — which guide rules map to which bpmnlint rule and options, and how to assemble the `.bpmnlintrc`.
-- `resources/engines/camunda-7.md` — C7 supported elements, service-task kinds, async triple, variables, timers, transaction-boundary best practices.
-- `resources/engines/operaton.md` — Operaton deltas vs. C7 (namespace).
-- `resources/engines/cib-7.md` — CIB-7 deltas vs. C7 (none; uses C7 namespace).
-- `resources/engines/zeebe.md` — Zeebe support matrix, job-worker model, correlation keys, FEEL timer expressions.
+- `references/example-bpmn-style-guide.md` — canonical output shape. Emit files that match its structure.
+- `references/bpmnlint-mapping.md` — which guide rules map to which bpmnlint rule and options, and how to assemble the `.bpmnlintrc`.
+- `references/engines/camunda-7.md` — C7 supported elements, service-task kinds, async triple, variables, timers, transaction-boundary best practices.
+- `references/engines/operaton.md` — Operaton deltas vs. C7 (namespace).
+- `references/engines/cib-7.md` — CIB-7 deltas vs. C7 (none; uses C7 namespace).
+- `references/engines/zeebe.md` — Zeebe support matrix, job-worker model, correlation keys, FEEL timer expressions.
 
 ## Output Format
 
@@ -46,7 +46,7 @@ The emitted file is Markdown that reads like documentation. Each rule block has:
    applies-to: [<BpmnElementType...>]
    validation: deterministic | llm | hybrid
    pattern: '<regex>' # optional; regex for the deterministic half
-   bpmnlint: # optional; only for rules listed in resources/bpmnlint-mapping.md
+   bpmnlint: # optional; only for rules listed in references/bpmnlint-mapping.md
      rule: '<bpmnlint rule name>'
      options: { ... } # optional; the rule's own options
    engine: [CAMUNDA_7, ...] # optional; defaults to the file's top-level Engine:
@@ -72,7 +72,7 @@ The `<!-- rule:slug -->` HTML comment is invisible when the Markdown is rendered
    - Whether elements have display names.
    - Message / signal / error naming patterns.
    - Engine from XML namespaces: `xmlns:camunda` → CAMUNDA_7 / CIB-7; `xmlns:zeebe` → ZEEBE; `xmlns:operaton` → OPERATON.
-3. Load the matching `resources/engines/<engine>.md`. This tells you which elements, implementation kinds, and attributes the engine supports — don't propose rules for features the engine lacks (e.g. `asyncBefore` on Zeebe; `JAVA_DELEGATE` on Zeebe).
+3. Load the matching `references/engines/<engine>.md`. This tells you which elements, implementation kinds, and attributes the engine supports — don't propose rules for features the engine lacks (e.g. `asyncBefore` on Zeebe; `JAVA_DELEGATE` on Zeebe).
 4. If no BPMN files are found, ask the user which engine to target.
 
 ### Step 2 — Phase 1: Context (one question)
@@ -81,7 +81,7 @@ The `<!-- rule:slug -->` HTML comment is invisible when the Markdown is rendered
 
 - Confirm the detected engine (or choose one; treat CIB-7 as CAMUNDA_7 for the `Engine:` header but mention the distinction in prose).
 - Language: English or German.
-- Lint preset for the generated `.bpmnlintrc`: `recommended-for-automation` `[RECOMMENDED]` for executable processes, or `recommended-for-modeling` for hand-drawn business models. See `resources/bpmnlint-mapping.md`.
+- Lint preset for the generated `.bpmnlintrc`: `recommended-for-automation` `[RECOMMENDED]` for executable processes, or `recommended-for-modeling` for hand-drawn business models. See `references/bpmnlint-mapping.md`.
 - Any team context worth capturing in the introduction (optional).
 
 Write the document header: title, `Engine: …`, `Language: …`, and an intro paragraph that previews the three sections.
@@ -96,7 +96,7 @@ Ask about (grouped into one or two `AskUserQuestion` calls):
 - **Allowed elements** — which BPMN elements does the team use, and when to reach for each? This is the single most important section for a newcomer. Write it as a bulleted list like the example (`User Task` for human work, `Message Catch Event` for external input, etc.).
 - **Layout** — left-to-right, spacing, crossing avoidance. Default `[RECOMMENDED]` is to include these as `severity: info` rules. Crossing avoidance is deterministic and maps to bpmnlint (`layout-no-crossings`); reading direction and spacing stay `llm`.
 
-For each rule, emit prose + `<!-- rule:slug -->` + YAML. Add the `bpmnlint` field wherever `resources/bpmnlint-mapping.md` lists the rule.
+For each rule, emit prose + `<!-- rule:slug -->` + YAML. Add the `bpmnlint` field wherever `references/bpmnlint-mapping.md` lists the rule.
 
 ### Step 4 — Phase 3: Technical Configuration (🔧)
 
@@ -121,7 +121,7 @@ Engine-specific patterns. Don't just _offer_ — analyze the user's models first
 
 #### For CAMUNDA_7 / OPERATON / CIB-7 — async continuations
 
-1. **Load the best-practice default.** Read the "Transaction Boundaries — Async Continuation Best Practices" section in `resources/engines/camunda-7.md`. That table (external service tasks: no async; start / user / boundary / intermediate-catch: `asyncAfter=true`) is the default. Non-external service-task kinds (`JAVA_DELEGATE`, `DELEGATE_EXPRESSION`, `EXPRESSION`) have no default — don't emit a rule for them.
+1. **Load the best-practice default.** Read the "Transaction Boundaries — Async Continuation Best Practices" section in `references/engines/camunda-7.md`. That table (external service tasks: no async; start / user / boundary / intermediate-catch: `asyncAfter=true`) is the default. Non-external service-task kinds (`JAVA_DELEGATE`, `DELEGATE_EXPRESSION`, `EXPRESSION`) have no default — don't emit a rule for them.
 2. **Analyze existing BPMN files.** For every BPMN file found in Step 1, tally each element type in the default table and count how many elements match / violate the default. Present a short "current state" summary.
 3. **Ask the user what to do** via `AskUserQuestion`. Four options:
    - **Adopt best-practice default** — emit the rule exactly as in the engine reference.
@@ -149,7 +149,7 @@ If the user declines everything, omit the `## ⚠️ Special Cases` section enti
    - `## Validation Reference` (the field schema table — copy from the example verbatim)
 2. Show a preview. `AskUserQuestion` asks for confirmation or adjustments.
 3. On approval, write `BPMN_STYLE_GUIDE.md` to the project root.
-4. Generate `.bpmnlintrc` from every rule with a `bpmnlint` field, following `resources/bpmnlint-mapping.md`. If one already exists, ask: merge (keep its other entries, set the mapped rules) / overwrite / skip. Show it in the preview of step 2.
+4. Generate `.bpmnlintrc` from every rule with a `bpmnlint` field, following `references/bpmnlint-mapping.md`. If one already exists, ask: merge (keep its other entries, set the mapped rules) / overwrite / skip. Show it in the preview of step 2.
 5. Suggest next steps:
    - `npm i -D bpmnlint @miragon/bpmnlint-plugin-rules` (plus `bpmnlint-plugin-camunda-compat` and, for C7, `camunda-bpmn-moddle` when the rc uses them), then `npx bpmnlint <file>` — locally, in CI and in a coding-agent hook.
    - `/validate-bpmn-style` to check BPMN files against the whole guide, including the `llm` rules.
